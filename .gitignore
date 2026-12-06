@@ -1,0 +1,21 @@
+# ОС
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build / output
+bin/
+obj/
+__pycache__/
+*.pyc
+
+# Logs
+*.log
+
+# Environment
+.env

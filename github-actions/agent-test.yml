@@ -1,0 +1,19 @@
+name: Agent test
+
+# Лабораторная 4.0: Проверка self-hosted runner
+# Запускается только вручную (workflow_dispatch)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  info:
+    # Запускается только на self-hosted runner с нужными метками
+    runs-on: [self-hosted, macOS, ARM64, gradle]
+    steps:
+      - name: Who runs this job
+        run: |
+          echo "Host: $(hostname)"
+          echo "User: $(whoami)"
+          uname -a
+          sw_vers

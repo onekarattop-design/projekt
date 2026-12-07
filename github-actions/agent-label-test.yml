@@ -1,0 +1,15 @@
+name: Agent label test
+
+# Лабораторная 4.0: Демонстрация возможностей агента (метки)
+# Показывает, что задание ждет агента с конкретной меткой
+
+on:
+  workflow_dispatch:
+
+jobs:
+  needs-docker:
+    # Требует метку docker, которой изначально нет у агента
+    runs-on: [self-hosted, docker]
+    steps:
+      - name: Run on agent with docker label
+        run: echo "Agent with label docker found"

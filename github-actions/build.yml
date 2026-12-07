@@ -1,0 +1,57 @@
+name: Build
+
+# Лабораторная 4.1: Непрерывная интеграция
+# Аналог Azure Pipelines Build Pipeline
+# Триггеры: push в master, pull_request, ручной запуск
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+env:
+  JAVA_VERSION: "8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - src/Clients
+          - src/Backend/OrderService
+          - src/Backend/IntegrationService
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      # Исправление HTTP -> HTTPS для старых Gradle/Maven репозиториев
+      - name: Use HTTPS for Maven repositories and Gradle download
+        run: |
+          find . -name "*.gradle" -exec sed -i 's#http://#https://#g; s#mavenCentral()#maven { url "https://repo1.maven.org/maven2" }#g' {} +
+          find . -name "gradle-wrapper.properties" -exec sed -i 's#http\\://#https://#g; s#http://#https://#g' {} +
+
+      - name: Build and test
+        working-directory: ${{ matrix.module }}
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+
+      - name: Upload build results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ strategy.job-index }}
+          path: |
+            ${{ matrix.module }}/build/libs
+            ${{ matrix.module }}/build/reports
+            ${{ matrix.module }}/build/test-results
+          if-no-files-found: ignore
+          retention-days: 7
